@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'anagoo356@gmail.com';
+    }
+    match /platform/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /tokens/{t} {
+      allow create, update: if true;
+      allow read: if isAdmin();
+    }
+    match /users/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['seen','first','p','tz','v','l'])
+                    && request.resource.data.keys().hasAll(['seen','first','p'])
+                    && request.resource.data.p in ['app','web'];
+      allow update: if request.resource.data.keys().hasOnly(['seen','first','p','tz','v','l'])
+                    && request.resource.data.first == resource.data.first
+                    && request.resource.data.p in ['app','web'];
+      allow read: if isAdmin();
+      allow delete: if isAdmin();
+    }
+  }
+}
